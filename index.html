@@ -4,9 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cumbre Matemática</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<meta name="theme-color" content="#1e6fd9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cumbre">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
+@font-face{font-family:"Baloo 2";src:url(fonts/baloo2.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 /* VOICE: alegre y cercano, como un monitor de taller de matemáticas que pregunta en vez de responder.
    IDEA: una ruta de montaña por la cordillera; cada unidad es un campamento y la cumbre es el desafío CMAT.
    PICTURE: cordillera nevada con un pudú guía; el sendero de campamentos es el mapa del juego.
@@ -99,6 +106,7 @@ input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-r
     <path d="M0 150 L0 135 Q180 112 360 132 T720 128 L720 150Z" fill="var(--bg)"/>
   </svg>
 </header>
+<div class="wrap" id="inst" hidden><div class="card" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px" id="instTxt">Instala Cumbre en este dispositivo para jugar sin internet.</span><button class="pri" id="instBtn">Instalar app</button><button id="instNo">Ahora no</button></div></div>
 <main class="wrap" id="app" aria-live="polite"></main>
 
 <script>
@@ -463,6 +471,17 @@ function ayuda(pr){
   preguntaGuia();
  });
 }
+
+/* ---------- App instalable ---------- */
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+{const inst=$("#inst"),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let ev=null;
+ let no=false;try{no=localStorage.getItem("cumbre.noInst")==="1"}catch(e){}
+ $("#instNo").onclick=()=>{inst.hidden=true;try{localStorage.setItem("cumbre.noInst","1")}catch(e){}};
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(!standalone&&!no)inst.hidden=false});
+ $("#instBtn").onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;inst.hidden=true}};
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios&&!standalone&&!no&&location.protocol.startsWith("http")){$("#instTxt").textContent="Para instalar en iPhone o iPad: abre esta página en Safari, toca el botón Compartir y luego «Agregar a pantalla de inicio».";$("#instBtn").hidden=true;inst.hidden=false}
+ addEventListener("appinstalled",()=>{inst.hidden=true});}
 
 S.actual&&yo()?vistaMapa():S.perfiles.length?vistaPerfiles():vistaAvatar(nuevoPerfil(),true);
 }
