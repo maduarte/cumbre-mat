@@ -1,6 +1,6 @@
 // Guarda el juego para que funcione sin internet. Cambia VERSION al publicar cambios.
-const VERSION = "cumbre-v1";
-const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "fonts/baloo2.woff2", "fonts/nunito.woff2",
+const VERSION = "cumbre-v2";
+const ARCHIVOS = ["./", "index.html", "contenido.js", "manifest.webmanifest", "fonts/baloo2.woff2", "fonts/nunito.woff2",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

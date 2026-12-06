@@ -88,6 +88,22 @@ input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-r
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
 .pulse{animation:pul 1.2s ease infinite}
 @keyframes pul{50%{box-shadow:0 0 0 8px rgb(228 87 46/.25)}}
+.camps{display:grid;gap:16px;margin:8px 0 20px}
+.camp-card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.camp-card header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.camp-card h3{margin:0}.cico{width:52px;height:52px;flex:none;border-radius:50%;background:var(--sky);color:#fff;display:grid;place-items:center}.cico svg{width:30px;height:30px}
+.camp-card.lock .cico{background:var(--line);color:var(--soft)}.camp-card .mm{margin-inline-start:auto}.camp-card .mm svg{width:44px;height:44px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.step{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:15px;text-align:center}
+.step .sico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sky2);color:var(--sky)}.step .sico svg{width:24px;height:24px}
+.step.cumbre .sico{background:var(--cu2);color:var(--cu)}.step.done .sico{background:var(--ok);color:#fff}
+.step .note{font-size:13px}
+.stars{display:inline-flex;gap:3px}.stars i{width:.8em;height:.8em;min-width:12px;min-height:12px;background:var(--line);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}.stars i.on{background:var(--gold)}
+.lesson .idea{font-size:19px;margin:.3em 0 1em}
+.ej{background:var(--sky2);border-radius:16px;padding:12px 16px}.ej ol{margin:0;padding-inline-start:1.3em}.ej li{margin:.2em 0}
+.resp input{flex:1 1 160px;font-size:20px}
+.chip svg{width:26px;height:26px}
+@media(max-width:460px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .jugando .hero{display:none}.jugando .wrap{padding-top:12px}
 @media(prefers-reduced-motion:reduce){.pop,.pulse{animation:none}}
 @media(max-width:600px){.ed{grid-template-columns:1fr}.ed .pv{max-width:180px;margin:auto}.node:nth-child(n){padding-inline-start:0}.hero svg.mt{height:100px}}
@@ -97,7 +113,7 @@ input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-r
 <header class="hero">
   <div class="in">
     <h1>Cumbre Matemática</h1>
-    <p>Sube la cordillera resolviendo problemas tipo olimpiada. Si te trabas, el pudú no te da la respuesta: te hace preguntas para que la descubras.</p>
+    <p>Entrena técnicas de olimpiada: lecciones cortas y problemas que van subiendo hasta la cumbre. Si te trabas, el pudú no te da la respuesta: te hace preguntas para que la descubras.</p>
   </div>
   <svg class="mt" viewBox="0 0 720 150" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 150 L0 95 L90 40 L150 80 L240 10 L330 85 L400 45 L470 90 L560 20 L640 70 L720 50 L720 150Z" fill="#7d8fb3"/>
@@ -108,168 +124,10 @@ input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-r
 </header>
 <div class="wrap" id="inst" hidden><div class="card" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px" id="instTxt">Instala Cumbre en este dispositivo para jugar sin internet.</span><button class="pri" id="instBtn">Instalar app</button><button id="instNo">Ahora no</button></div></div>
 <main class="wrap" id="app" aria-live="polite"></main>
+<script src="contenido.js"></script>
 
 <script>
 {
-/* ---------- Contenido: problemas originales en formato CMAT (alternativas + justificación) ---------- */
-const UNIDADES=[
- {id:"num",nombre:"Números y divisibilidad",ico:"num",probs:[
-  {t:"¿Cuál es el menor número de tres cifras que es divisible por 2, por 3 y por 5 a la vez?",o:["100","120","105","150"],r:"120",
-   e:"¿Qué significa que un número sea divisible por 2, por 3 y por 5 al mismo tiempo?",
-   g:["¿Cuál es el número más pequeño que es divisible por 2, 3 y 5 a la vez?","Si conoces ese número, ¿cómo son todos los demás números que cumplen la condición?","De esa lista, ¿cuál es el primero que tiene tres cifras?"],
-   v:"¿Comprobaste dividiendo tu número por 2, por 3 y por 5 que no sobra nada? ¿Existe uno más pequeño de tres cifras que también cumpla?"},
-  {t:"¿Cuánto da la suma 1 + 2 + 3 + … + 19 + 20?",o:["200","210","220","190"],r:"210",
-   e:"¿Qué números tienes que sumar exactamente, y cuántos son?",
-   g:["¿Qué pasa si sumas el primero con el último, y el segundo con el penúltimo?","¿Cuántas de esas parejas puedes formar?","Si todas las parejas suman lo mismo, ¿cómo calculas el total sin sumar uno por uno?"],
-   v:"¿Podrías comprobar tu resultado sumando de otra forma, por ejemplo de cinco en cinco números?"},
-  {t:"¿Cuántos números entre 1 y 50 (incluyendo ambos) son múltiplos de 3 o múltiplos de 5?",o:["23","26","20","25"],r:"23",
-   e:"¿Un número como 15 cuenta una vez o dos veces? ¿Por qué?",
-   g:["¿Cuántos múltiplos de 3 hay entre 1 y 50?","¿Y cuántos múltiplos de 5 hay?","¿Qué números contaste dos veces, y qué haces con ellos?"],
-   v:"¿Revisaste que no estás contando dos veces los múltiplos de 15?"},
-  {t:"¿Cuál es la última cifra del número 2¹² (2 multiplicado por sí mismo 12 veces)?",o:["2","4","6","8"],r:"6",
-   e:"¿Qué significa 2 elevado a 12? ¿Cuántas veces multiplicas el 2?",
-   g:["¿Cuál es la última cifra de 2, 4, 8, 16, 32, 64…?","¿Ves que las últimas cifras se repiten? ¿Cada cuántos pasos?","Si el ciclo se repite, ¿en qué lugar del ciclo cae la potencia 12?"],
-   v:"¿Puedes confirmarlo continuando la lista de potencias de 2 hasta llegar a la número 12?"},
-  {t:"Un número deja resto 3 al dividirlo por 4 y deja resto 4 al dividirlo por 5. ¿Cuál es el menor número que cumple ambas cosas?",o:["19","23","39","14"],r:"19",
-   e:"¿Qué significa que al dividir por 4 «sobren» 3?",
-   g:["¿Puedes escribir varios números que al dividirse por 4 dejen resto 3?","De esa lista, ¿cuáles dejan resto 4 al dividirse por 5?","¿Qué pasa si a un número así le sumas 1? ¿Por qué números sería divisible?"],
-   v:"¿Hiciste las dos divisiones con tu número para comprobar ambos restos? ¿Hay alguno menor que también cumpla?"}]},
- {id:"fra",nombre:"Fracciones y porcentajes",ico:"fra",probs:[
-  {t:"Ana se comió 1/3 de una pizza y Beto se comió 1/4 de la misma pizza. ¿Qué fracción de la pizza queda?",o:["5/12","2/7","7/12","1/2"],r:"5/12",
-   e:"¿Qué fracción es la pizza completa? ¿Qué parte se comieron entre los dos?",
-   g:["¿Cómo puedes sumar 1/3 y 1/4 si tienen distinto denominador?","¿En cuántos trozos iguales podrías cortar la pizza para que los tercios y los cuartos sean trozos enteros?","Si sabes cuántos trozos se comieron, ¿cuántos quedan?"],
-   v:"¿Lo que se comieron más lo que queda forma exactamente la pizza completa?"},
-  {t:"Una polera cuesta $12.000 y tiene un 25% de descuento. ¿Cuánto pagas por ella?",o:["$9.000","$3.000","$11.750","$9.500"],r:"$9.000",
-   e:"¿El 25% es lo que te descuentan o lo que pagas?",
-   g:["¿A qué fracción equivale el 25%?","¿Cuánto es esa fracción de $12.000?","¿Qué haces con ese valor para saber cuánto pagas?"],
-   v:"¿Lo que pagas más el descuento da el precio original?"},
-  {t:"¿Cuánto es la mitad de un tercio de 90?",o:["15","45","30","60"],r:"15",
-   e:"¿Qué parte se calcula primero: el tercio o la mitad?",
-   g:["¿Cuánto es un tercio de 90?","¿Y cuánto es la mitad de ese resultado?","¿A qué fracción de 90 equivale «la mitad de un tercio»?"],
-   v:"¿Si multiplicas tu respuesta por 2 y luego por 3, vuelves a 90?"},
-  {t:"En un curso de 30 estudiantes, 3/5 son niñas. ¿Cuántos niños hay?",o:["18","12","15","10"],r:"12",
-   e:"¿La fracción 3/5 habla de las niñas o de los niños?",
-   g:["¿Qué fracción del curso son niños?","¿Si divides el curso en 5 grupos iguales, cuántos estudiantes hay en cada grupo?","¿Cuántos de esos grupos son niños?"],
-   v:"¿Las niñas más los niños suman 30?"},
-  {t:"¿Qué fracción está justo a la mitad entre 1/4 y 1/2?",o:["3/8","1/3","5/8","3/4"],r:"3/8",
-   e:"¿Qué significa «justo a la mitad» entre dos números?",
-   g:["¿Puedes escribir 1/4 y 1/2 con el mismo denominador?","¿Y si usas octavos, qué fracciones quedan entre ellas?","¿Cómo encuentras el punto medio entre dos números?"],
-   v:"¿La distancia desde 1/4 hasta tu fracción es igual a la distancia desde tu fracción hasta 1/2?"}]},
- {id:"geo",nombre:"Geometría",ico:"geo",probs:[
-  {t:"Un rectángulo tiene 24 cm de perímetro y su largo es el doble de su ancho. ¿Cuál es su área?",o:["32 cm²","24 cm²","36 cm²","48 cm²"],r:"32 cm²",
-   e:"¿Qué es el perímetro y qué es el área? ¿En qué se diferencian?",
-   g:["Si el ancho mide «una parte», ¿cuántas partes mide el largo?","¿Cuántas de esas partes forman todo el perímetro?","Si sabes el ancho y el largo, ¿cómo calculas el área?"],
-   v:"¿Tus medidas dan perímetro 24 y el largo es el doble del ancho?"},
-  {t:"Dos ángulos de un triángulo miden 50° y 65°. ¿Cuánto mide el tercer ángulo?",o:["65°","75°","55°","115°"],r:"65°",
-   e:"¿Qué sabes sobre la suma de los ángulos de un triángulo?",
-   g:["¿Cuánto suman los dos ángulos que ya conoces?","¿Cuánto les falta para llegar a la suma total de los ángulos de un triángulo?","¿Puedes dibujar el triángulo para ver si tu ángulo tiene sentido?"],
-   v:"¿Los tres ángulos suman lo que deben sumar en cualquier triángulo?"},
-  {t:"Un cubo de 3×3×3 está armado con 27 cubitos y se pinta todo por fuera. ¿Cuántos cubitos quedan con exactamente 2 caras pintadas?",o:["8","12","6","24"],r:"12",
-   e:"¿Puedes imaginar o dibujar el cubo grande? ¿Qué cubitos tocan el exterior?",
-   g:["¿Un cubito de una esquina cuántas caras pintadas tiene?","¿Dónde quedan los cubitos que tocan exactamente dos caras del cubo grande?","¿Cuántas aristas tiene un cubo y cuántos cubitos «del medio» hay en cada arista?"],
-   v:"¿Contaste solo los que tienen exactamente dos caras, sin incluir las esquinas?"},
-  {t:"¿Cuántos cuadrados de cualquier tamaño hay en una cuadrícula de 3×3?",o:["9","13","14","10"],r:"14",
-   e:"¿Cuentan solo los cuadraditos pequeños o también los más grandes?",
-   g:["¿Cuántos cuadrados de 1×1 hay?","¿Cuántos cuadrados de 2×2 encuentras si los vas moviendo por la cuadrícula?","¿Y cuántos de 3×3?"],
-   v:"¿Revisaste que los cuadrados de 2×2 se pueden superponer entre sí?"},
-  {t:"Un cuadrado de área 36 cm² se corta en dos rectángulos iguales. ¿Cuál es el perímetro de cada rectángulo?",o:["18 cm","24 cm","12 cm","15 cm"],r:"18 cm",
-   e:"¿Cómo se corta un cuadrado en dos rectángulos iguales? ¿Puedes dibujarlo?",
-   g:["¿Cuánto mide el lado de un cuadrado de área 36 cm²?","¿Qué medidas tiene cada rectángulo después del corte?","¿Cómo calculas el perímetro de uno solo de ellos?"],
-   v:"¿Calculaste el perímetro de un solo rectángulo, sumando sus cuatro lados?"}]},
- {id:"pat",nombre:"Patrones y lógica",ico:"pat",probs:[
-  {t:"¿Qué número sigue en la secuencia 2, 5, 10, 17, 26, …?",o:["35","37","36","39"],r:"37",
-   e:"¿Qué tienes que encontrar: el número que viene después de 26?",
-   g:["¿Cuánto aumenta de un número al siguiente?","¿Ves un patrón en esos aumentos?","¿Qué relación tienen 2, 5, 10, 17, 26 con 1, 4, 9, 16, 25?"],
-   v:"¿Tu número sigue el mismo patrón en los aumentos?"},
-  {t:"En una fila, Ana está delante de Beto, Dani está detrás de Beto y Caro está detrás de Dani. ¿Quién está al final de la fila?",o:["Caro","Dani","Beto","Ana"],r:"Caro",
-   e:"¿«Delante» significa más cerca del inicio o del final de la fila?",
-   g:["¿Puedes dibujar la fila y ubicar primero a Ana y a Beto?","¿Dónde pones a Dani si está detrás de Beto?","¿Y dónde va Caro?"],
-   v:"¿Tu orden cumple las tres condiciones a la vez?"},
-  {t:"Con fósforos se forman cuadrados en fila: 1 cuadrado usa 4 fósforos, 2 cuadrados usan 7, y 3 cuadrados usan 10. ¿Cuántos fósforos se necesitan para 10 cuadrados?",o:["31","40","30","34"],r:"31",
-   e:"¿Puedes dibujar los cuadrados en fila con fósforos?",
-   g:["¿Cuántos fósforos más necesitas cada vez que agregas un cuadrado?","¿Por qué no se necesitan 4 fósforos nuevos para cada cuadrado?","¿Cómo escribirías la cantidad para cualquier número de cuadrados?"],
-   v:"¿Tu regla funciona para 1, 2 y 3 cuadrados?"},
-  {t:"Hoy es lunes. ¿Qué día de la semana será dentro de 100 días?",o:["Miércoles","Martes","Lunes","Jueves"],r:"Miércoles",
-   e:"¿Cada cuántos días se repite el mismo día de la semana?",
-   g:["¿Qué día será en 7 días? ¿Y en 14?","¿Cuál es el múltiplo de 7 más cercano a 100 sin pasarse?","¿Cuántos días sobran después de ese múltiplo?"],
-   v:"¿Contaste los días que sobran a partir del lunes, sin contar el lunes mismo?"},
-  {t:"Las edades de una madre y su hija suman 40 años. Hace 5 años, la madre tenía 4 veces la edad de la hija. ¿Cuántos años tiene hoy la hija?",o:["11","8","10","12"],r:"11",
-   e:"¿Qué datos hablan de hoy y cuáles de hace 5 años?",
-   g:["Si la hija tiene cierta edad hoy, ¿cuántos años tiene la madre?","¿Cuántos años tenía cada una hace 5 años?","¿Puedes probar con distintas edades para la hija hasta que se cumpla lo de «cuatro veces»?"],
-   v:"¿Con tu respuesta, hace 5 años la madre tenía exactamente 4 veces la edad de la hija?"}]},
- {id:"pro",nombre:"Conteo y probabilidad",ico:"pro",probs:[
-  {t:"Tengo 3 poleras y 2 pantalones distintos. ¿Cuántas tenidas diferentes de polera y pantalón puedo armar?",o:["6","5","8","9"],r:"6",
-   e:"¿Qué es una tenida en este problema? ¿Cuántas prendas lleva?",
-   g:["Si eliges una polera, ¿con cuántos pantalones la puedes combinar?","¿Pasa lo mismo con cada polera?","¿Puedes hacer un diagrama de árbol con todas las opciones?"],
-   v:"¿Hiciste una lista de todas las tenidas para comprobar que no falta ni sobra ninguna?"},
-  {t:"Usando los dígitos 1, 2 y 3, ¿cuántos números de dos cifras distintas se pueden formar?",o:["6","9","3","8"],r:"6",
-   e:"¿Puedes usar el mismo dígito dos veces? ¿Es lo mismo 12 que 21?",
-   g:["¿Cuántas opciones hay para la cifra de las decenas?","Una vez elegida, ¿cuántas opciones quedan para las unidades?","¿Puedes escribir la lista completa?"],
-   v:"¿Tu lista tiene algún número con cifras repetidas, como 11?"},
-  {t:"En una bolsa hay 3 bolitas rojas, 5 azules y 2 verdes. Si saco una al azar, ¿cuál es la probabilidad de que sea azul?",o:["1/2","1/5","3/10","5/8"],r:"1/2",
-   e:"¿Cuántas bolitas hay en total en la bolsa?",
-   g:["¿Cuántas de ellas son azules?","¿Cómo se escribe la probabilidad como casos favorables sobre casos posibles?","¿Se puede simplificar esa fracción?"],
-   v:"¿Tu probabilidad está entre 0 y 1, y tiene sentido según cuántas azules hay?"},
-  {t:"Lanzo dos dados comunes. ¿Cuál es la probabilidad de que la suma sea 7?",o:["1/6","1/12","7/36","1/11"],r:"1/6",
-   e:"¿Cuántos resultados distintos puede haber al lanzar dos dados?",
-   g:["¿Puedes hacer una tabla de 6×6 con todas las sumas?","¿En cuántas casillas de la tabla aparece la suma 7?","¿Cómo conviertes eso en una probabilidad?"],
-   v:"¿Consideraste que «3 en el primero y 4 en el segundo» es distinto de «4 en el primero y 3 en el segundo»?"},
-  {t:"Cinco amigos se saludan con un apretón de manos; cada pareja se saluda una sola vez. ¿Cuántos apretones hay en total?",o:["10","20","25","15"],r:"10",
-   e:"Si Ana saluda a Beto, ¿es otro saludo distinto cuando Beto saluda a Ana?",
-   g:["¿A cuántas personas saluda cada amigo?","Si multiplicas eso por 5, ¿estás contando algún saludo dos veces?","¿Puedes dibujar 5 puntos y unirlos con líneas?"],
-   v:"¿Revisaste que no contaste cada saludo dos veces?"}]},
- {id:"cmat",nombre:"Desafío tipo CMAT",ico:"cum",probs:[
-  {t:"¿Cuántos números de tres cifras tienen la suma de sus cifras igual a 5? (Por ejemplo, 113 o 500.)",o:["15","21","10","12"],r:"15",
-   e:"¿Puede la primera cifra ser 0? ¿Por qué?",
-   g:["Si la primera cifra es 5, ¿cuántos números hay? ¿Y si es 4?","¿Ves un patrón en esas cantidades al cambiar la primera cifra?","¿Cómo juntas todos los casos?"],
-   v:"¿Revisaste el caso en que la primera cifra es 1, contando números como 140 y 104 por separado?"},
-  {t:"¿Cuál es el ángulo más pequeño entre las manecillas de un reloj a las 3:30?",o:["75°","90°","60°","80°"],r:"75°",
-   e:"¿Dónde está el minutero a las 3:30? ¿Y la manecilla de las horas?",
-   g:["¿Cuántos grados avanza la manecilla de las horas en una hora completa?","En media hora, ¿cuánto se movió desde el 3?","¿Cuántos grados hay entre las posiciones de las dos manecillas?"],
-   v:"¿Consideraste que la manecilla de las horas no se queda quieta en el 3?"},
-  {t:"¿Con cuántos ceros termina el resultado de 1 × 2 × 3 × … × 24 × 25?",o:["5","6","4","7"],r:"6",
-   e:"¿Qué tiene que tener un número para terminar en cero?",
-   g:["¿Qué par de factores primos forma un 10?","En ese producto, ¿hay más factores 2 o más factores 5?","¿Cuántos factores 5 aportan 5, 10, 15, 20 y 25? ¿El 25 aporta uno solo?"],
-   v:"¿Tuviste en cuenta que 25 = 5 × 5?"},
-  {t:"La suma de cinco números enteros consecutivos es 100. ¿Cuál es el mayor de ellos?",o:["22","20","24","21"],r:"22",
-   e:"¿Qué son números consecutivos? ¿Puedes dar un ejemplo de cinco?",
-   g:["Si los cinco números fueran iguales, ¿cuánto valdría cada uno?","¿Qué número queda al medio de los cinco consecutivos?","¿Cuánto mayor que el del medio es el último?"],
-   v:"¿Sumaste tus cinco números para ver si dan 100?"},
-  {t:"Un caracol quiere subir un muro de 10 m. Cada día sube 3 m y cada noche resbala 2 m. ¿En qué día llega arriba?",o:["Día 8","Día 10","Día 7","Día 9"],r:"Día 8",
-   e:"¿Cuánto avanza realmente el caracol en un día y una noche completos?",
-   g:["¿Dónde está el caracol al final de cada noche durante los primeros días?","¿Qué pasa el día en que llega arriba? ¿Alcanza a resbalar?","¿Puedes hacer una tabla día por día?"],
-   v:"¿Consideraste que el último día sube y ya no resbala?"}]}
-];
-const DIAG=[
- {k:"e",txt:"No entiendo qué me piden"},
- {k:"g",txt:"Entiendo, pero no sé cómo empezar"},
- {k:"t",txt:"Empecé, pero me trabé"},
- {k:"v",txt:"Tengo una respuesta y quiero revisarla"}];
-const TRABA=[
- {k:"calc",txt:"En un cálculo"},
- {k:"sig",txt:"No sé qué hacer con lo que encontré"},
- {k:"alt",txt:"Mi resultado no aparece en las alternativas"}];
-const FINAL="¿Qué parte del problema ya sabes y qué parte te falta? ¿Puedes escribirla y probar con un dibujo o con números más pequeños?";
-const LOGROS=[
- {id:"primera",n:"Primer campamento",d:"Terminaste tu primera expedición."},
- {id:"valiente",n:"Pregunta valiente",d:"Pediste ayuda y luego resolviste el problema."},
- {id:"racha3",n:"Racha de 3 días",d:"Entrenaste tres días seguidos."},
- {id:"oro",n:"Primer oro",d:"Resolviste una unidad entera al primer intento."},
- {id:"cuaderno",n:"Cuaderno de cumbre",d:"Explicaste cómo pensaste 5 problemas."},
- {id:"cumbre",n:"Hacer cumbre",d:"Ganaste medalla en todas las unidades."}];
-
-/* ---------- Estado guardado (en este navegador) ---------- */
-const KEY="cumbre.v1";
-let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
-S.perfiles=S.perfiles||[];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const yo=()=>S.perfiles.find(p=>p.id===S.actual);
-const hoy=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const ayer=()=>{const d=new Date();d.setDate(d.getDate()-1);return hoy(d)};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const $=s=>document.querySelector(s);
-const app=$("#app");
-
 /* ---------- Dibujos ---------- */
 const PIEL=["#f6d2b4","#e8b48f","#c98d63","#9c6644","#6b4429"];
 const PELOC=["#2b1d14","#6b3f1f","#c8893c","#e9c46a","#c0392b","#3d5a80"];
@@ -315,22 +173,82 @@ const ESTRELLA=`<svg viewBox="0 0 32 32"><path d="M16 3 L20 12 L30 13 L22 20 L24
 const MCOL=["var(--line)","var(--bronze)","var(--silver)","var(--gold)"];
 const medalla=m=>`<svg viewBox="0 0 52 52"><path d="M16 2 L26 20 L36 2" stroke="${m?"#e4572e":"var(--line)"}" stroke-width="6" fill="none"/><circle cx="26" cy="32" r="16" fill="${MCOL[m]}"/><circle cx="26" cy="32" r="10" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/></svg>`;
 
+Object.assign(ICO,{
+ set:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="15" cy="20" r="10"/><circle cx="25" cy="20" r="10"/></svg>`,
+ cyc:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M31 14 A12 12 0 1 0 32 24"/><path d="M32 6 V14 H24"/></svg>`,
+ div:`<svg viewBox="0 0 40 40" fill="currentColor"><circle cx="20" cy="9" r="4"/><rect x="6" y="18" width="28" height="4" rx="2"/><circle cx="20" cy="31" r="4"/></svg>`,
+ tree:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M20 8 L10 20 M20 8 L30 20 M10 20 L5 32 M10 20 L15 32 M30 20 L25 32 M30 20 L35 32"/></svg>`,
+ leccion:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M20 11 Q13 6 5 8 V31 Q13 29 20 33 Q27 29 35 31 V8 Q27 6 20 11Z M20 11 V33"/></svg>`,
+ practica:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21 L16 29 L32 11"/></svg>`,
+ sube:`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32 H14 V24 H22 V16 H30 V8"/></svg>`,
+ cumbre:`<svg viewBox="0 0 40 40"><path d="M3 34 L16 12 L22 22 L27 15 L37 34Z" fill="currentColor"/><path d="M16 4 V13 M16 4 L25 7 L16 10" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>`});
+/* ---------- Datos ---------- */
+const CAMPS=window.CONTENIDO;
+const NIVELES=[{k:"leccion",n:"Técnica"},{k:"practica",n:"Practica"},{k:"sube",n:"Sube"},{k:"cumbre",n:"Cumbre"}];
+const DIAG=[
+ {k:"e",txt:"No entiendo qué me piden"},
+ {k:"g",txt:"Entiendo, pero no sé cómo empezar"},
+ {k:"t",txt:"Empecé, pero me trabé"},
+ {k:"v",txt:"Tengo una respuesta y quiero revisarla"}];
+const TRABA=[
+ {k:"calc",txt:"En un cálculo"},
+ {k:"sig",txt:"No sé qué hacer con lo que encontré"},
+ {k:"alt",txt:"Mi resultado no me convence o no aparece en las alternativas"}];
+const FINAL="¿Qué parte del problema ya sabes y qué parte te falta? ¿Puedes escribirla y probar con un dibujo o con números más pequeños?";
+const LOGROS=[
+ {id:"tecnica",n:"Primera técnica",d:"Leíste tu primera lección de técnica."},
+ {id:"primera",n:"Primer tramo",d:"Terminaste tu primer nivel."},
+ {id:"valiente",n:"Pregunta valiente",d:"Pediste ayuda y luego resolviste el problema."},
+ {id:"racha3",n:"Racha de 3 días",d:"Entrenaste tres días seguidos."},
+ {id:"oro",n:"Primer oro",d:"Hiciste cumbre al primer intento."},
+ {id:"cuaderno",n:"Cuaderno de cumbre",d:"Explicaste cómo pensaste 5 problemas."},
+ {id:"cumbre",n:"Toda la cordillera",d:"Ganaste medalla en todos los campamentos."}];
+
+/* ---------- Estado guardado (en este navegador) ---------- */
+const KEY="cumbre.v2";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S){S={perfiles:[]};try{const v1=JSON.parse(localStorage.getItem("cumbre.v1"));if(v1&&v1.perfiles){S.perfiles=v1.perfiles.map(p=>({...p,unidades:undefined,camps:{}}));S.actual=v1.actual}}catch(e){}}
+S.perfiles=S.perfiles||[];S.perfiles.forEach(p=>{p.camps=p.camps||{};p.logros=p.logros||[];p.cuaderno=p.cuaderno||[]});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const yo=()=>S.perfiles.find(p=>p.id===S.actual);
+const hoy=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const ayer=()=>{const d=new Date();d.setDate(d.getDate()-1);return hoy(d)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const prog=(p,c)=>p.camps[c.id]||(p.camps[c.id]={});
+const abierto=(p,i)=>i===0||!!prog(p,CAMPS[i-1]).practica;
+const nivelAbierto=(p,i,k)=>abierto(p,i)&&(k==="leccion"||k==="practica"||(k==="sube"&&!!prog(p,CAMPS[i]).practica)||(k==="cumbre"&&!!prog(p,CAMPS[i]).sube));
+const medallaDe=(p,c)=>prog(p,c).cumbre||0;
+function modo(jugando){document.body.classList.toggle("jugando",jugando)}
+
+/* ---------- Comparar respuestas escritas ---------- */
+function valor(s){
+ s=String(s).toLowerCase().replace(/\$/g,"").replace(/\s+/g,"").replace(/°|cm²|cm|grados/g,"").replace(/(\d)\.(?=\d{3}(\D|$))/g,"$1").replace(",",".");
+ const f=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+ if(f&&+f[2]!==0)return +f[1]/+f[2];
+ if(/^-?\d+(\.\d+)?$/.test(s))return +s;
+ return s;
+}
+function igual(a,r){const rs=Array.isArray(r)?r:[r];const va=valor(a);
+ return rs.some(x=>{const vx=valor(x);return typeof va==="number"&&typeof vx==="number"?Math.abs(va-vx)<1e-9:va===vx})}
+
 /* ---------- Pantallas ---------- */
-let L=null; // lección en curso
-function nuevoPerfil(){return{id:"p"+Date.now(),nombre:"",avatar:{piel:1,pelo:0,colorPelo:0,ojos:0,acc:0,fondo:0,ropa:0},xp:0,racha:0,ultimoDia:"",unidades:{},logros:[],cuaderno:[]}}
+let L=null;
+function nuevoPerfil(){return{id:"p"+Date.now(),nombre:"",avatar:{piel:1,pelo:0,colorPelo:0,ojos:0,acc:0,fondo:0,ropa:0},xp:0,racha:0,ultimoDia:"",camps:{},logros:[],cuaderno:[]}}
 
 function vistaPerfiles(){
- document.body.classList.remove("jugando");
+ modo(false);
  app.innerHTML=`<h2 style="margin-top:20px">¿Quién va a entrenar hoy?</h2>
  <div class="grid">${S.perfiles.map(p=>`<button class="card prof" data-p="${p.id}">${avatar(p.avatar)}<span>${esc(p.nombre)}</span><span class="note">${p.xp} puntos</span></button>`).join("")}
  <button class="card prof" id="nuevo"><svg viewBox="0 0 84 84" width="84" height="84"><circle cx="42" cy="42" r="40" fill="var(--sky2)"/><path d="M42 26 V58 M26 42 H58" stroke="var(--sky)" stroke-width="6" stroke-linecap="round"/></svg><span>Nuevo perfil</span></button></div>
- <p class="note">Los avances se guardan solo en este navegador. Varios estudiantes pueden usar el mismo computador, cada uno con su perfil.</p>`;
+ <p class="note">Los avances se guardan solo en este dispositivo. Varios estudiantes pueden usar el mismo, cada uno con su perfil.</p>`;
  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.actual=b.dataset.p;save();vistaMapa()});
  $("#nuevo").onclick=()=>vistaAvatar(nuevoPerfil(),true);
 }
 
 function vistaAvatar(p,nuevo){
- document.body.classList.remove("jugando");
+ modo(false);
  const a={...p.avatar};
  const fila=(lbl,key,list,kind)=>`<h3 style="margin-top:14px">${lbl}</h3><div class="sw ${kind==="t"?"t":""}" data-k="${key}">${list.map((v,i)=>kind==="t"?`<button data-i="${i}" aria-pressed="${a[key]===i}">${v}</button>`:`<button data-i="${i}" aria-label="${lbl} ${i+1}" aria-pressed="${a[key]===i}" style="background:${v}"></button>`).join("")}</div>`;
  app.innerHTML=`<h2 style="margin-top:20px">${nuevo?"Crea tu avatar":"Edita tu avatar"}</h2>
@@ -347,26 +265,42 @@ function vistaAvatar(p,nuevo){
 function barra(p){
  const racha=(p.ultimoDia===hoy()||p.ultimoDia===ayer())?p.racha:0;
  return `<div class="bar"><span class="chip" title="Días seguidos entrenando">${LLAMA}${racha} ${racha===1?"día":"días"}</span><span class="chip" title="Puntos">${ESTRELLA}${p.xp}</span>
- <button class="chip" id="vlog">${medalla(3).replace("<svg","<svg width='26' height='26'")}Medallas</button>
+ <button class="chip" id="vlog">${medalla(3)}Medallas</button>
  <button class="me" id="vme" aria-label="Cambiar avatar o perfil">${avatar(p.avatar)}</button></div>`;
 }
-const desbloq=(p,i)=>i===0||(p.unidades[UNIDADES[i-1].id]?.medalla||0)>0;
+const estrellas=n=>`<span class="stars" aria-label="${n||0} de 3 estrellas">${[1,2,3].map(i=>`<i class="${i<=(n||0)?"on":""}"></i>`).join("")}</span>`;
 
 function vistaMapa(){
- document.body.classList.remove("jugando");
+ modo(false);
  const p=yo();if(!p)return vistaPerfiles();
- app.innerHTML=barra(p)+`<h2>Hola, ${esc(p.nombre)}. Elige tu próximo campamento</h2>
- <div class="path">${UNIDADES.map((u,i)=>{const m=p.unidades[u.id]?.medalla||0,ok=desbloq(p,i);
-  return `<div class="node"><button class="camp ${ok?"":"lock"} m${m}" data-u="${i}" ${ok?"":"disabled"} aria-label="${esc(u.nombre)}">${ICO[u.ico]}</button>
-  <div class="lbl"><b>${esc(u.nombre)}</b><span>${ok?(m?["","Medalla de bronce","Medalla de plata","Medalla de oro"][m]+" · toca para repetir":"5 desafíos"):"Gana una medalla en el campamento anterior"}</span></div></div>`}).join("")}</div>
- <p class="note">Bronce: resuelves los 5 problemas. Plata: 4 al primer intento. Oro: los 5 al primer intento. Pedir ayuda no te quita medalla.</p>`;
- app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>empezar(+b.dataset.u));
+ app.innerHTML=barra(p)+`<h2>Hola, ${esc(p.nombre)}. ¿Qué entrenamos hoy?</h2>
+ <p class="note" style="margin-top:0">Cada campamento trabaja una técnica. Lee la lección corta si la necesitas, practica, sube de nivel y llega a la cumbre: un problema de olimpiada.</p>
+ <div class="camps">${CAMPS.map((c,i)=>{const ok=abierto(p,i),pr=prog(p,c),m=medallaDe(p,c);
+  return `<section class="camp-card ${ok?"":"lock"}"><header><span class="cico">${ICO[c.ico]}</span><div><h3>${esc(c.nombre)}</h3>
+  <span class="note">${ok?(m?["","Medalla de bronce","Medalla de plata","Medalla de oro"][m]:"Campamento "+(i+1)):"Se abre al terminar Practica del campamento anterior"}</span></div>${m?`<span class="mm">${medalla(m)}</span>`:""}</header>
+  <div class="steps">${NIVELES.map(n=>{const on=nivelAbierto(p,i,n.k);const hecho=n.k==="leccion"?pr.leccion:pr[n.k];
+   return `<button class="step ${hecho?"done":""} ${n.k}" data-c="${i}" data-k="${n.k}" ${on?"":"disabled"}><span class="sico">${ICO[n.k]}</span><b>${n.n}</b>${n.k==="leccion"?`<span class="note">${hecho?"Leída":"Lección corta"}</span>`:estrellas(pr[n.k])}</button>`}).join("")}</div></section>`}).join("")}</div>
+ <p class="note">Estrellas: 3 si resuelves todo al primer intento. Pedir ayuda nunca te quita estrellas. La medalla del campamento depende de cómo hiciste cumbre.</p>`;
+ app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const i=+b.dataset.c,k=b.dataset.k;k==="leccion"?vistaLeccion(i):empezar(i,k)});
  $("#vlog").onclick=vistaLogros;$("#vme").onclick=vistaPerfil;
 }
 
+function leccionHTML(c){const l=c.leccion;
+ return `<div class="lesson"><p class="idea">${esc(l.idea)}</p>
+ <div class="ej"><div class="note">Ejemplo</div><p style="margin:.2em 0 .6em"><b>${esc(l.ejemplo)}</b></p><ol>${l.pasos.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>
+ <p class="note" style="margin-bottom:0">${esc(l.cuando)}</p></div>`}
+
+function vistaLeccion(i){
+ modo(true);const c=CAMPS[i],p=yo();
+ app.innerHTML=`<div class="bar"><button id="salir">Volver al mapa</button></div>
+ <div class="card"><div class="note">Técnica · ${esc(c.nombre)}</div><h2 style="margin-top:6px">${esc(c.nombre)}</h2>${leccionHTML(c)}
+ <div class="row"><button class="pri" id="ok">${prog(p,c).leccion?"Ir a practicar":"¡Entendido! Ir a practicar"}</button></div></div>`;
+ $("#salir").onclick=vistaMapa;
+ $("#ok").onclick=()=>{const pr=prog(p,c);if(!pr.leccion){pr.leccion=true;p.xp+=5;logro("tecnica");save()}empezar(i,"practica")};
+}
+
 function vistaPerfil(){
- document.body.classList.remove("jugando");
- const p=yo();
+ modo(false);const p=yo();
  app.innerHTML=`<div class="row"><button id="back">Volver al mapa</button></div><div class="card" style="margin-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
  <div style="width:110px">${avatar(p.avatar,1)}</div><div><h2>${esc(p.nombre)}</h2><p style="margin:0">${p.xp} puntos · ${p.cuaderno.length} explicaciones en el cuaderno</p></div></div>
  <div class="row"><button class="pri" id="edit">Editar avatar</button><button id="sw">Cambiar de perfil</button></div>`;
@@ -374,81 +308,86 @@ function vistaPerfil(){
 }
 
 function vistaLogros(){
- document.body.classList.remove("jugando");
- const p=yo();
+ modo(false);const p=yo();
  app.innerHTML=`<div class="row"><button id="back">Volver al mapa</button></div><h2 style="margin-top:16px">Medallas por campamento</h2>
- <div class="grid">${UNIDADES.map(u=>{const m=p.unidades[u.id]?.medalla||0;return `<div class="medal ${m?"":"off"}">${medalla(m)}<div><b>${esc(u.nombre)}</b><div class="note">${["Sin medalla","Bronce","Plata","Oro"][m]}</div></div></div>`}).join("")}</div>
+ <div class="grid">${CAMPS.map(c=>{const m=medallaDe(p,c);return `<div class="medal ${m?"":"off"}">${medalla(m)}<div><b>${esc(c.nombre)}</b><div class="note">${["Sin medalla","Bronce","Plata","Oro"][m]}</div></div></div>`}).join("")}</div>
  <h2 style="margin-top:24px">Logros</h2><div class="grid">${LOGROS.map(l=>{const ok=p.logros.includes(l.id);return `<div class="medal ${ok?"":"off"}">${medalla(ok?3:0)}<div><b>${l.n}</b><div class="note">${l.d}</div></div></div>`}).join("")}</div>
- <h2 style="margin-top:24px">Mi cuaderno</h2>${p.cuaderno.length?p.cuaderno.slice().reverse().map(c=>`<div class="card" style="margin-bottom:10px"><div class="note">${esc(c.fecha)} · ${esc(c.unidad)}</div><p style="margin:.3em 0">${esc(c.problema)}</p><p style="margin:0"><b>Cómo lo pensé:</b> ${esc(c.texto)}</p></div>`).join(""):`<p class="note">Cuando resuelvas un problema, escribe cómo lo pensaste. En el CMAT la justificación también da puntos.</p>`}`;
+ <h2 style="margin-top:24px">Mi cuaderno</h2>${p.cuaderno.length?p.cuaderno.slice().reverse().map(c=>`<div class="card" style="margin-bottom:10px"><div class="note">${esc(c.fecha)} · ${esc(c.unidad)}</div><p style="margin:.3em 0">${esc(c.problema)}</p><p style="margin:0"><b>Cómo lo pensé:</b> ${esc(c.texto)}</p></div>`).join(""):`<p class="note">Cuando resuelvas un problema de Sube o de Cumbre, escribe cómo lo pensaste. En el CMAT la justificación también da puntos.</p>`}`;
  $("#back").onclick=vistaMapa;
 }
 
-/* ---------- Lección ---------- */
-const mezclar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function empezar(ui){
- const u=UNIDADES[ui];
- L={ui,orden:mezclar(u.probs.map((_,i)=>i)),k:0,res:[],cur:null};
- nuevoProblema();
+/* ---------- Jugar un nivel ---------- */
+function empezar(ci,k){
+ const items=CAMPS[ci][k];
+ L={ci,k,cola:items.map((_,i)=>i),total:items.length,resueltos:0,primero:0,ayuda:false,est:{}};
+ items.forEach((_,i)=>L.est[i]={intentos:0,mal:[],ayuda:false});
+ mostrar();
 }
-function nuevoProblema(){L.cur={intentos:0,ayuda:false,opts:mezclar(UNIDADES[L.ui].probs[L.orden[L.k]].o),mal:[],listo:false};vistaProblema()}
-function vistaProblema(fb){
- document.body.classList.add("jugando");
- const u=UNIDADES[L.ui],pr=u.probs[L.orden[L.k]],c=L.cur;
- app.innerHTML=`<div class="bar"><button id="salir" aria-label="Salir de la lección">Salir</button><div class="prog" aria-label="Avance"><i style="width:${L.k/5*100}%"></i></div><span class="chip">${ESTRELLA}${yo().xp}</span></div>
- <div class="card"><div class="note">${esc(u.nombre)} · Problema ${L.k+1} de 5</div><p class="q">${esc(pr.t)}</p>
- <div class="opts">${c.opts.map(o=>`<button class="opt ${c.mal.includes(o)?"no":""} ${c.listo&&o===pr.r?"si":""}" data-o="${esc(o)}" ${c.mal.includes(o)||c.listo?"disabled":""}>${esc(o)}</button>`).join("")}</div>
+const actual=()=>CAMPS[L.ci][L.k][L.cola[0]];
+function mostrar(fb,listo){
+ modo(true);
+ const c=CAMPS[L.ci],pr=actual(),e=L.est[L.cola[0]],nivel=NIVELES.find(n=>n.k===L.k).n;
+ const abiertaResp=!pr.o;
+ app.innerHTML=`<div class="bar"><button id="salir" aria-label="Salir del nivel">Salir</button><div class="prog" aria-label="Avance"><i style="width:${L.resueltos/L.total*100}%"></i></div><span class="chip">${ESTRELLA}${yo().xp}</span></div>
+ <div class="card"><div class="note">${esc(c.nombre)} · ${nivel} · ${L.resueltos+1} de ${L.total}</div><p class="q">${esc(pr.t)}</p>
+ ${abiertaResp?`<form id="fr" class="resp"><label class="note" for="resp">Tu respuesta${/a\/b/.test(pr.t)?" (fracción como 3/4)":""}</label><div class="row" style="margin-top:4px"><input id="resp" autocomplete="off" inputmode="text" ${listo?"disabled":""}><button class="pri" ${listo?"disabled":""}>Comprobar</button></div>${e.mal.length?`<div class="note">Ya probaste: ${e.mal.map(esc).join(", ")}</div>`:""}</form>`
+ :`<div class="opts">${(e.opts||(e.opts=mezclar(pr.o))).map(o=>`<button class="opt ${e.mal.includes(o)?"no":""} ${listo&&o===pr.r?"si":""}" data-o="${esc(o)}" ${e.mal.includes(o)||listo?"disabled":""}>${esc(o)}</button>`).join("")}</div>`}
  ${fb||""}
- <div class="row">${c.listo?"":`<button class="acc ${c.intentos>=2?"pulse":""}" id="help">Pedir ayuda</button><span class="sp"></span><button id="skip">Saltar por ahora</button>`}</div></div>`;
+ <div class="row">${listo?"":`<button class="acc ${e.intentos>=2?"pulse":""}" id="help">Pedir ayuda</button><span class="sp"></span>${L.cola.length>1?`<button id="skip">Dejar para después</button>`:""}`}</div></div>`;
  $("#salir").onclick=()=>{L=null;vistaMapa()};
- if(!c.listo){
-  app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>responder(b.dataset.o));
-  $("#help").onclick=()=>ayuda(pr);$("#skip").onclick=()=>{L.res.push({ok:false,primero:false,ayuda:c.ayuda});siguiente()};
+ if(!listo){
+  if(abiertaResp){$("#fr").onsubmit=ev=>{ev.preventDefault();const v=$("#resp").value.trim();if(v)responder(v)};$("#resp").focus()}
+  else app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>responder(b.dataset.o));
+  $("#help").onclick=()=>ayuda(pr);
+  if($("#skip"))$("#skip").onclick=()=>{L.cola.push(L.cola.shift());mostrar()};
  }else{
-  $("#expl").focus();
-  $("#next").onclick=()=>{const t=$("#expl").value.trim();const p=yo();
-   if(t){p.cuaderno.push({fecha:hoy(),unidad:u.nombre,problema:pr.t,texto:t});if(p.cuaderno.length>=5)logro("cuaderno");save()}
-   siguiente()};
+  if($("#expl"))$("#expl").focus();else $("#next").focus();
+  $("#next").onclick=()=>{const t=$("#expl")?.value.trim();const p=yo();
+   if(t){p.cuaderno.push({fecha:hoy(),unidad:c.nombre+" · "+nivel,problema:pr.t,texto:t});if(p.cuaderno.length>=5)logro("cuaderno");save()}
+   L.cola.shift();L.resueltos++;L.cola.length?mostrar():fin()};
  }
 }
 function responder(o){
- const pr=UNIDADES[L.ui].probs[L.orden[L.k]],c=L.cur,p=yo();c.intentos++;
- if(o===pr.r){
-  c.listo=true;const pts=c.intentos===1?15:10;p.xp+=pts;save();
-  L.res.push({ok:true,primero:c.intentos===1,ayuda:c.ayuda});if(c.ayuda)logro("valiente");
-  vistaProblema(`<div class="fb good pop">${PUDU}<div><b>¡Bien! +${pts} puntos.</b><br>¿Cómo lo pensaste? Escríbelo como si se lo explicaras a un compañero.
-  <textarea id="expl" rows="3" style="margin-top:8px" placeholder="Primero me di cuenta de que…"></textarea><div class="row"><button class="pri" id="next">${L.k<4?"Siguiente problema":"Terminar"}</button></div></div></div>`);
+ const pr=actual(),e=L.est[L.cola[0]],p=yo();e.intentos++;
+ if(igual(o,pr.r)){
+  const pts=e.intentos===1?10:5;p.xp+=pts;if(e.intentos===1)L.primero++;if(e.ayuda)logro("valiente");save();
+  const pedir=L.k==="sube"||L.k==="cumbre";
+  mostrar(`<div class="fb good pop">${PUDU}<div><b>¡Bien! +${pts} puntos.</b>${pedir?`<br>¿Cómo lo pensaste? Escríbelo como si se lo explicaras a un compañero.<textarea id="expl" rows="3" style="margin-top:8px" placeholder="Primero me di cuenta de que…"></textarea>`:""}
+  <div class="row"><button class="pri" id="next">${L.cola.length>1?"Siguiente problema":"Terminar"}</button></div></div></div>`,true);
  }else{
-  c.mal.push(o);
-  const extra=c.intentos>=2?" Si quieres, pide ayuda: te haré preguntas para encontrar el camino.":"";
-  vistaProblema(`<div class="fb bad pop">${PUDU}<div><b>Todavía no.</b> ${esc(pr.v)}${extra}</div></div>`);
+  if(!e.mal.includes(o))e.mal.push(o);
+  const extra=e.intentos>=2?" Si quieres, pide ayuda: te haré preguntas para encontrar el camino.":"";
+  mostrar(`<div class="fb bad pop">${PUDU}<div><b>Todavía no.</b> ${esc(pr.v)}${extra}</div></div>`);
  }
 }
-function siguiente(){L.k++;if(L.k<5)nuevoProblema();else fin()}
 function logro(id){const p=yo();if(!p.logros.includes(id)){p.logros.push(id);save()}}
 function fin(){
- const p=yo(),u=UNIDADES[L.ui],r=L.res,todos=r.every(x=>x.ok),prim=r.filter(x=>x.primero).length;
- const m=!todos?0:prim===5?3:prim>=4?2:1;const prev=p.unidades[u.id]?.medalla||0;
- p.unidades[u.id]={medalla:Math.max(prev,m),veces:(p.unidades[u.id]?.veces||0)+1};
+ const p=yo(),c=CAMPS[L.ci],pr=prog(p,c),r=L.primero/L.total;
+ const st=r===1?3:r>=.6?2:1;pr[L.k]=Math.max(pr[L.k]||0,st);
  if(p.ultimoDia!==hoy()){p.racha=p.ultimoDia===ayer()?p.racha+1:1;p.ultimoDia=hoy()}
- logro("primera");if(p.racha>=3)logro("racha3");if(m===3)logro("oro");if(UNIDADES.every(x=>(p.unidades[x.id]?.medalla||0)>0))logro("cumbre");save();
- app.innerHTML=`<div class="card" style="margin-top:24px;text-align:center"><div class="pop" style="width:110px;margin:auto">${medalla(m)}</div>
- <h2>${m?["","¡Medalla de bronce!","¡Medalla de plata!","¡Medalla de oro!"][m]:"¡Buen entrenamiento!"}</h2>
- <p>Resolviste ${r.filter(x=>x.ok).length} de 5 problemas, ${prim} al primer intento.${r.some(x=>x.ayuda)?" Usaste la ayuda: preguntar también es parte de entrenar.":""}</p>
- ${todos?"":`<p class="note">Para ganar medalla hay que resolver los 5. Puedes volver a intentarlo cuando quieras.</p>`}
+ logro("primera");if(p.racha>=3)logro("racha3");if(L.k==="cumbre"&&st===3)logro("oro");
+ if(CAMPS.every(x=>medallaDe(p,x)>0))logro("cumbre");save();
+ const sig={practica:"sube",sube:"cumbre"}[L.k];const ci=L.ci,k=L.k;
+ const msg=k==="cumbre"?["","¡Hiciste cumbre! Medalla de bronce","¡Hiciste cumbre! Medalla de plata","¡Hiciste cumbre! Medalla de oro"][st]:"¡Nivel completado!";
+ app.innerHTML=`<div class="card" style="margin-top:24px;text-align:center"><div class="pop" style="width:110px;margin:auto">${k==="cumbre"?medalla(st):PUDU}</div>
+ <h2>${msg}</h2><p style="font-size:28px;margin:.2em 0">${estrellas(st)}</p>
+ <p>Resolviste ${L.total} de ${L.total}, ${L.primero} al primer intento.</p>
  <p><span class="chip">${LLAMA}Racha: ${p.racha} ${p.racha===1?"día":"días"}</span></p>
- <div class="row" style="justify-content:center"><button class="pri" id="map">Volver al mapa</button><button id="again">Repetir campamento</button></div></div>`;
- const ui=L.ui;L=null;$("#map").onclick=vistaMapa;$("#again").onclick=()=>empezar(ui);
+ <div class="row" style="justify-content:center">${sig?`<button class="pri" id="sig">Seguir: ${NIVELES.find(n=>n.k===sig).n}</button>`:""}<button class="${sig?"":"pri"}" id="map">Volver al mapa</button><button id="again">Repetir nivel</button></div></div>`;
+ L=null;$("#map").onclick=vistaMapa;$("#again").onclick=()=>empezar(ci,k);if(sig)$("#sig").onclick=()=>empezar(ci,sig);
 }
+const mezclar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- Ayuda: diagnóstico y preguntas guía, nunca la respuesta ---------- */
 function ayuda(pr){
- L.cur.ayuda=true;
- const cola=[];let idx=0;
+ L.est[L.cola[0]].ayuda=true;
+ const c=CAMPS[L.ci],cola=[];let idx=0;
  const sh=document.createElement("div");sh.className="sheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Ayuda");
  document.body.appendChild(sh);
  const cerrar=()=>{sh.remove();$("#help")?.focus()};
  sh.onclick=e=>{if(e.target===sh)cerrar()};
- const pane=(body)=>{sh.innerHTML=`<div class="pane"><div class="row" style="margin-top:0"><h3 style="margin:0">Pensemos juntos</h3><span class="sp"></span><button id="x">Cerrar</button></div>${body}</div>`;sh.querySelector("#x").onclick=cerrar};
+ const pane=body=>{sh.innerHTML=`<div class="pane"><div class="row" style="margin-top:0"><h3 style="margin:0">Pensemos juntos</h3><span class="sp"></span><button id="tec">Repasar la técnica</button><button id="x">Cerrar</button></div>${body}</div>`;
+  sh.querySelector("#x").onclick=cerrar;sh.querySelector("#tec").onclick=()=>{const d=sh.querySelector(".tecbox");if(d){d.remove();return}sh.querySelector(".pane").insertAdjacentHTML("beforeend",`<div class="tecbox card" style="margin-top:14px"><h3>${esc(c.nombre)}</h3>${leccionHTML(c)}</div>`)}};
  const preguntaGuia=()=>{
   const q=idx<cola.length?cola[idx]:FINAL;
   pane(`<div class="guide">${PUDU}<div class="bub">${esc(q)}</div></div>
@@ -458,16 +397,17 @@ function ayuda(pr){
   if(sh.querySelector("#otra"))sh.querySelector("#otra").onclick=()=>{idx++;preguntaGuia()};
  };
  const diag=(titulo,ops,fn)=>{pane(`<div class="guide">${PUDU}<div class="bub">${titulo}</div></div><div class="pick">${ops.map(o=>`<button data-k="${o.k}">${o.txt}</button>`).join("")}</div>`);
-  sh.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>fn(b.dataset.k));sh.querySelector("[data-k]").focus()};
+  sh.querySelectorAll(".pick [data-k]").forEach(b=>b.onclick=()=>fn(b.dataset.k));sh.querySelector(".pick [data-k]").focus()};
+ const tecnica=`¿Cómo podría servirte aquí la técnica de este campamento, «${c.nombre}»?`;
  diag("¿Qué te está pasando con este problema?",DIAG,k=>{
-  if(k==="e"){cola.push("¿Puedes contar con tus palabras qué hay que encontrar en este problema?",pr.e,...pr.g)}
-  if(k==="g"){cola.push(...pr.g)}
-  if(k==="v"){cola.push(pr.v,"¿Puedes probar tu respuesta reemplazándola en el enunciado? ¿Cumple todas las condiciones?")}
-  if(k==="t"){return diag("¿Dónde te trabaste?",TRABA,t=>{
+  if(k==="e")cola.push("¿Puedes contar con tus palabras qué hay que encontrar en este problema?","¿Qué datos te da el enunciado y cuál es la pregunta?",...pr.g);
+  if(k==="g")cola.push(tecnica,...pr.g);
+  if(k==="v")cola.push(pr.v,"¿Puedes probar tu respuesta reemplazándola en el enunciado? ¿Cumple todas las condiciones?");
+  if(k==="t")return diag("¿Dónde te trabaste?",TRABA,t=>{
    if(t==="calc")cola.push("¿Qué cálculo estabas haciendo? ¿Puedes hacerlo de otra manera, por ejemplo con un dibujo o con números más pequeños, para revisarlo?",...pr.g.slice(1));
-   if(t==="sig")cola.push(...pr.g.slice(1),pr.v);
+   if(t==="sig")cola.push(...pr.g.slice(1),tecnica,pr.v);
    if(t==="alt")cola.push(pr.v,"¿Leíste otra vez la pregunta? ¿Tu resultado responde exactamente lo que se pide, o es un paso intermedio?",...pr.g);
-   preguntaGuia()})}
+   preguntaGuia()});
   preguntaGuia();
  });
 }
